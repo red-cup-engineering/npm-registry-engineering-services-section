@@ -57,10 +57,14 @@ function scopedConfig(scopes, registry) {
 
 function objectDeclarations(source) {
   const declarations = {};
-  for (const field of ["x-semiotic-voxel", "x-agentic-metro-enterprise"]) {
-    const declaration = source?.[field];
+  for (const field of ["x-package-capabilities", "x-agentic-metro-enterprise"]) {
+    // Normalize archived package descriptors at the read boundary.
+    const declaration = source?.[field] ?? (field === "x-package-capabilities" ? source?.["x-semiotic-voxel"] : undefined);
     if (declaration !== null && typeof declaration === "object" && !Array.isArray(declaration)) {
       declarations[field] = structuredClone(declaration);
+      if (field === "x-package-capabilities" && declarations[field].profile === "org.harmonious-union.semiotic-voxel.v1") {
+        declarations[field].profile = "org.harmonious-union.package-capabilities.v1";
+      }
     }
   }
   return declarations;
@@ -107,7 +111,7 @@ export async function obtainRegistrySnapshot(demand, { registryRoot, registryUrl
   const root = resolve(registryRoot);
   const receiptBytes = await readFile(join(root, "registry-receipt.json"));
   const receipt = JSON.parse(receiptBytes.toString("utf8"));
-  if (receipt?.type !== "SemioticVoxelPackageRegistryReceipt" || !Array.isArray(receipt.packages) || !Array.isArray(receipt.scopes)) {
+  if (!["PackageRegistryReceipt", "SemioticVoxelPackageRegistryReceipt"].includes(receipt?.type) || !Array.isArray(receipt.packages) || !Array.isArray(receipt.scopes)) {
     throw new Error("registry has no recognized snapshot receipt");
   }
   if (receipt.version !== 2) {

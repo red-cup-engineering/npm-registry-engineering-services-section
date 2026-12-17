@@ -9,7 +9,8 @@ import {
 } from "@red-cup-engineering/npm-registry-engineering-services-section/read-npm-registry-resource";
 
 const OBSERVATION_TYPE = "RegistryDriftObservation";
-const RECEIPT_TYPE = "SemioticVoxelPackageRegistryReceipt";
+// Existing registry snapshots retain their original discriminator.
+const RECEIPT_TYPES = new Set(["PackageRegistryReceipt", "SemioticVoxelPackageRegistryReceipt"]);
 const DEPENDENCY_FIELDS = ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"];
 const VERDICTS = ["current", "stale-manifest", "unpublished", "source-missing"];
 
@@ -100,7 +101,7 @@ export async function observeRegistryDrift({ root, excludes = [], registryUrl, f
   // published; a name that appears there but never turned up on the disk
   // walk is a package the source tree no longer carries at all.
   const receipt = (await readNpmRegistryReceipt(registry))?.value ?? null;
-  const receiptScopeNote = receipt !== null && receipt.type !== RECEIPT_TYPE ? "registry-receipt.json did not carry the expected receipt type" : null;
+  const receiptScopeNote = receipt !== null && !RECEIPT_TYPES.has(receipt.type) ? "registry-receipt.json did not carry the expected receipt type" : null;
   const registryNames = receipt !== null && Array.isArray(receipt.packages)
     ? [...new Set(receipt.packages.map((entry) => entry.name))].sort()
     : [];

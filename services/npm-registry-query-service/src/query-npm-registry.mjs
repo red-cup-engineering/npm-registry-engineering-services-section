@@ -8,7 +8,8 @@ import { readPackageInterfaces } from "./package-interfaces.mjs";
 
 export { packageBinaries, readPackageInterfaces } from "./package-interfaces.mjs";
 
-const RECEIPT_TYPE = "SemioticVoxelPackageRegistryReceipt";
+// Existing registry snapshots retain their original discriminator.
+const RECEIPT_TYPES = new Set(["PackageRegistryReceipt", "SemioticVoxelPackageRegistryReceipt"]);
 
 /**
  * Open the byte-preserving npm-registry read face used by query and graph
@@ -46,7 +47,7 @@ export async function searchPackages(options) {
   if (typeof pattern !== "string" && !(pattern instanceof RegExp)) throw new TypeError("pattern must be a string or RegExp");
   const face = openNpmRegistryQuerySource(options);
   const receipt = await face.receipt();
-  if (receipt?.value?.type !== RECEIPT_TYPE || !Array.isArray(receipt.value.packages)) throw new Error("registry has no recognized build receipt");
+  if (!RECEIPT_TYPES.has(receipt?.value?.type) || !Array.isArray(receipt.value.packages)) throw new Error("registry has no recognized build receipt");
   const names = [...new Set(receipt.value.packages.map((entry) => entry.name))].sort();
   const matcher = pattern instanceof RegExp ? pattern : new RegExp(pattern.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&"), "iu");
   const matches = names.filter((name) => {
@@ -117,7 +118,7 @@ export async function dependentsOf(options) {
   if (typeof name !== "string" || name.length === 0) throw new TypeError("name is required");
   const face = openNpmRegistryQuerySource(options);
   const receipt = await face.receipt();
-  if (receipt?.value?.type !== RECEIPT_TYPE || !Array.isArray(receipt.value.packages)) throw new Error("registry has no recognized build receipt; dependents can only be found within a registry this house built");
+  if (!RECEIPT_TYPES.has(receipt?.value?.type) || !Array.isArray(receipt.value.packages)) throw new Error("registry has no recognized build receipt; dependents can only be found within a registry this house built");
   const dependents = [];
   const seen = new Set();
   for (const entry of receipt.value.packages) {
