@@ -1,23 +1,18 @@
 # Verdaccio storage release projection service
 
 <!-- 561-group-standards:badges:start -->
-[![Red Cup Engineering](https://img.shields.io/badge/561%20Group-Red%20Cup%20Engineering-c0392b)](https://github.com/red-cup-engineering)
-[![License: MIT](https://img.shields.io/badge/license-MIT-c0392b)](LICENSE)
-[![Indigenous data: CARE](https://img.shields.io/badge/Indigenous%20data-CARE-4b6f44)](https://github.com/red-cup-engineering/.github/blob/main/GOVERNANCE.md)
-[![Tips welcome](https://img.shields.io/badge/tips-welcome-d4a017)](https://github.com/561-group/.github/blob/main/TIPS.md)
+[![Red Cup Engineering](https://img.shields.io/badge/561%20Group-Red%20Cup%20Engineering-c0392b)](https://github.com/red-cup-engineering) [![License: MIT](https://img.shields.io/badge/license-MIT-c0392b)](LICENSE) [![Indigenous data: CARE](https://img.shields.io/badge/Indigenous%20data-CARE-4b6f44)](https://github.com/red-cup-engineering/.github/blob/main/GOVERNANCE.md) [![Tips welcome](https://img.shields.io/badge/tips-welcome-d4a017)](https://github.com/561-group/.github/blob/main/TIPS.md)
 <!-- 561-group-standards:badges:end -->
 
-This is a one-way, read-only boundary from legacy Verdaccio storage to the
-explicit release input accepted by npm registry snapshot assembly. It is not a
-publisher, an assembler, a registry reader, or a source-package discoverer.
+This is a one-way, read-only boundary from legacy Verdaccio storage to the explicit release input accepted by npm registry snapshot assembly.
+It is not a publisher, an assembler, a registry reader, or a source-package discoverer.
 
-The caller names the storage root and the scopes it owns. Every indexed release
-is measured as ownership evidence. An owned release is admitted only with exact
-measured artifact bytes; every other release is retained as a typed exclusion
-with its manifest, artifact path, and measurement. Missing metadata or
-attachments, digest disagreement, or a disagreement between the tarball's
-`package/package.json` and the packument is a hard refusal: such a release has
-no trustworthy carrier to project.
+The caller names the storage root and the scopes it owns.
+Every indexed release is measured as ownership evidence.
+An owned release is admitted only with exact measured artifact bytes;
+every other release is retained as a typed exclusion with its manifest, artifact path, and measurement.
+Missing metadata or attachments, digest disagreement, or a disagreement between the tarball's `package/package.json` and the packument is a hard refusal:
+such a release has no trustworthy carrier to project.
 
 By default only exact stable `x.y.z` releases with scoped sovereign names
 are admitted. An operator may explicitly request a retained development
@@ -39,8 +34,9 @@ project-verdaccio-storage-releases \
 ```
 
 The JSON result contains `admitted` entries shaped for snapshot assembly:
-`{ manifest, artifactPath, integrity, measurement }`. `excluded` is legacy
-custody-evidence only; it is not a receipt or a candidate snapshot.
+`{ manifest, artifactPath, integrity, measurement }`.
+`excluded` is legacy custody-evidence only;
+it is not a receipt or a candidate snapshot.
 The service contains no registry writes and does not claim dependency closure.
 
 ## Acceptance

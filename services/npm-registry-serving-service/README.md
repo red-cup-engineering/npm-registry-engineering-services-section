@@ -1,9 +1,9 @@
 # House npm registry serving
 
-This package is the house npm registry (registry.561.group): the npm registry
-protocol as npm and pnpm speak it, served from the house's package facts. It
-runs as a MetroPlat hosted application on an instance's own listener, or as a
-standalone process; both are the same registry over the same store.
+This package is the house npm registry (registry.561.group):
+the npm registry protocol as npm and pnpm speak it, served from the house's package facts.
+It runs as a MetroPlat hosted application on an instance's own listener, or as a standalone process;
+both are the same registry over the same store.
 
 ## Canonical R2 profile
 
@@ -31,10 +31,9 @@ RFC 6920 SHA-256 NI address:
 <storage>/-/blobs/sha-256/<d0d1>/<d>   tarball bytes, located by the shared ni-path formula
 ```
 
-Writers prepare a complete owner record before linking it to the package's
-`.lock`. A failed write to a full disk cannot leave a new incomplete lock.
-An incomplete lock left by an older writer is reclaimed after the normal
-stale-lock interval.
+Writers prepare a complete owner record before linking it to the package's `.lock`.
+A failed write to a full disk cannot leave a new incomplete lock.
+An incomplete lock left by an older writer is reclaimed after the normal stale-lock interval.
 
 A row's entity is the package's Package URL (`pkg:npm/%40scope/name`, or
 `…@1.0.0` for one version), so facts do not change when the registry's origin
@@ -45,9 +44,8 @@ maintainers, and the top-level `description`/`repository`/`license`/…
 (presented from latest, as npm's registry presents them) are derived, never
 stored.
 
-Every document served for a house package is a pure projection of its rows
-([`src/projection.mjs`](src/projection.mjs)): the full packument, the
-abbreviated install document, a version manifest, dist-tags, a search entry.
+Every document served for a house package is a pure projection of its rows ([`src/projection.mjs`](src/projection.mjs)):
+the full packument, the abbreviated install document, a version manifest, dist-tags, a search entry.
 Each is rendered once per journal state and cached until the journal changes.
 
 The store keeps one more projection on disk: `<name>/package.json` and
@@ -72,29 +70,24 @@ leaf, only when its bytes are the advertised ones. A journaled
 package is reconciled with its `package.json`: a version found only there (an
 earlier release published it after a rollback) is received, never lost.
 
-Serving performs no store-wide startup maintenance by default. Requested
-packages retain the earlier-layout read compatibility described above.
-`receive-registry-store CONFIGURATION [--dry-run]` explicitly receives the
-store; `--dry-run` writes nothing. Its `--remove-public-leftovers` option
-explicitly invokes the original public-cache cleanup before receiving and
-cannot be combined with dry-run. Owners can deliberately select the former
-background startup behavior with the boolean `receiveAtStart: true`.
+Serving performs no store-wide startup maintenance by default.
+Requested packages retain the earlier-layout read compatibility described above.
+`receive-registry-store CONFIGURATION [--dry-run]` explicitly receives the store;
+`--dry-run` writes nothing.
+Its `--remove-public-leftovers` option explicitly invokes the original public-cache cleanup before receiving and cannot be combined with dry-run.
+Owners can deliberately select the former background startup behavior with the boolean `receiveAtStart: true`.
 
-This separation is required by the observed Cold Red Gate startup on
-2026-10-24: the main host was reading a registry journal while its process
-had accumulated 15 GB of physical reads, alongside severe host CPU, memory
-and I/O pressure. Serving or restarting an unrelated application must not
-schedule a migration of every package and measurement of its tarballs.
+This separation is required by the observed Cold Red Gate startup on 2026-10-24:
+the main host was reading a registry journal while its process had accumulated 15 GB of physical reads, alongside severe host CPU, memory
+and I/O pressure.
+Serving or restarting an unrelated application must not schedule a migration of every package and measurement of its tarballs.
 The existing native maintenance operations retain those capabilities.
-Against the 1,422 house
-packages registry.561.group served on 2026-10-21, every package's full and
-abbreviated documents were identical before reception, after it, and on a
-second (no-op) run.
+Against the 1,422 house packages registry.561.group served on 2026-10-21, every package's full and abbreviated documents were identical before reception, after it, and on a second (no-op) run.
 
 ## Hosting
 
-**MetroPlat.** Declare the registry among a MetroPlat instance's
-`applications`:
+**MetroPlat.**
+Declare the registry among a MetroPlat instance's `applications`:
 
 ```json
 { "module": "@red-cup-engineering/npm-registry-serving-service/application",
@@ -105,23 +98,21 @@ second (no-op) run.
                      "privateScopes": ["@red-cup-engineering", "…"] } }
 ```
 
-The instance's entrance answers every request whose Host is one of `hosts`
-with the registry, ahead of the instance's own sign-in and routes; the registry
-authenticates its own state changes. The native listener negotiates
-compression. A host may build its entrance more than once; every build gets the
-same registry, so one store has one writer queue in a process. The
-configuration is exact: an unknown key, or an origin that is not one of the
-hosts, is refused.
+The instance's entrance answers every request whose Host is one of `hosts` with the registry, ahead of the instance's own sign-in and routes;
+the registry authenticates its own state changes.
+The native listener negotiates compression.
+A host may build its entrance more than once;
+every build gets the same registry, so one store has one writer queue in a process.
+The configuration is exact:
+an unknown key, or an origin that is not one of the hosts, is refused.
 
-**Standalone.** `serve-house-registry CONFIGURATION` (or
-`NPM_REGISTRY_CONFIGURATION`) listens on `127.0.0.1:$NPM_REGISTRY_PORT` (18821),
-gzips JSON for clients that ask, and with `NPM_REGISTRY_ACCESS_LOG=1` writes one
-JSON line per answered request to stderr.
+**Standalone.**
+`serve-house-registry CONFIGURATION` (or `NPM_REGISTRY_CONFIGURATION`) listens on `127.0.0.1:$NPM_REGISTRY_PORT` (18821),
+gzips JSON for clients that ask, and with `NPM_REGISTRY_ACCESS_LOG=1` writes one JSON line per answered request to stderr.
 
-Writers serialize per package within a process and across processes: a lock
-file beside the journal, taken over when its holder has exited. The standalone
-face may serve the same store as a MetroPlat instance, for example as a
-recovery face.
+Writers serialize per package within a process and across processes:
+a lock file beside the journal, taken over when its holder has exited.
+The standalone face may serve the same store as a MetroPlat instance, for example as a recovery face.
 
 ## Protocol
 
@@ -130,18 +121,17 @@ recovery face.
   much as JSON, else the full document; `Vary: Accept` either way. Unknown
   timestamps and shrinkwrap status are not invented.
   Reference: https://github.com/npm/registry/blob/main/docs/responses/package-metadata.md
-- **Revalidation**: every packument carries a strong `ETag` per
-  representation and a `Last-Modified`. `If-None-Match` (or, without it,
+- **Revalidation**: every packument carries a strong `ETag` per representation and a `Last-Modified`.
+  `If-None-Match` (or, without it,
   `If-Modified-Since`) is answered 304 until something happens to the package.
-  pnpm and npm send both; a house packument is `Cache-Control: no-cache`, so a
-  publish is seen at once and an unchanged package costs a 304. A public
-  packument is `public, max-age=300`, as npm's registry sends it. A tarball is
-  `public, max-age=31536000, immutable` with its shasum as its ETag.
-- **Public names** are the uplink's (registry.npmjs.org), never written to
-  storage: held in memory, at most `publicMetadataBytes`, least recently used
-  first out, fresh for `uplinkMaxAgeMs`, answered stale only while the uplink
-  fails. Overlapping reads for one name share one fetch. Client credentials
-  never reach the uplink.
+  pnpm and npm send both;
+  a house packument is `Cache-Control: no-cache`, so a publish is seen at once and an unchanged package costs a 304.
+  A public packument is `public, max-age=300`, as npm's registry sends it.
+  A tarball is `public, max-age=31536000, immutable` with its shasum as its ETag.
+- **Public names** are the uplink's (registry.npmjs.org), never written to storage:
+  held in memory, at most `publicMetadataBytes`, least recently used first out, fresh for `uplinkMaxAgeMs`, answered stale only while the uplink fails.
+  Overlapping reads for one name share one fetch.
+  Client credentials never reach the uplink.
 - **Signing in**: publishers are the htpasswd file's (bcrypt; re-read when it
   changes, so the operator adds one without a restart). npm's Basic credential
   (`username`/`_password`) works as before. `npm login` (npm falls back from
@@ -150,11 +140,10 @@ recovery face.
   `_authToken`. Only its SHA-256 is kept, in `tokens.jsonl` beside htpasswd
   (`tokens` to place it elsewhere). `npm logout` revokes it. Signing in never
   creates an account.
-- **Audit**: `npm audit`'s bulk advisory request is forwarded to the uplink
-  with the house's names taken out; the uplink has no advisories for them, and
-  the house's dependency inventory is not the uplink's to read.
-- **Search**: `GET /-/v1/search` over the house packages (`scope:` and
-  `keywords:` qualifiers; a name match ranks above a description match).
+- **Audit**: `npm audit`'s bulk advisory request is forwarded to the uplink with the house's names taken out;
+  the uplink has no advisories for them, and the house's dependency inventory is not the uplink's to read.
+- **Search**: `GET /-/v1/search` over the house packages (`scope:` and `keywords:` qualifiers;
+  a name match ranks above a description match).
 
 ## Publication
 
@@ -169,23 +158,25 @@ occupied versions are refused, and nothing is written. npm provenance-bundle
 attachments are not supported; house publication uses `--provenance=false`.
 
 A publication then places each tarball in the blob store, links its leaf,
-appends its facts (publication, tags, and the readme the tarball ships when it
-is latest's), and rewrites the earlier-layout projection. A failure before the
-append leaves at most an unadvertised complete artifact; retry can reuse those
-exact bytes, but cannot replace them. A journal line cut short by an
-interrupted append is not read, and is cut back before the next append.
+appends its facts (publication, tags, and the readme the tarball ships when it is latest's), and rewrites the earlier-layout projection.
+A failure before the append leaves at most an unadvertised complete artifact;
+retry can reuse those exact bytes, but cannot replace them.
+A journal line cut short by an interrupted append is not read, and is cut back before the next append.
 
 ## Publish gate
 
-A new version is read before it is stored. The registry opens its tarball in
-memory (gzip, ustar, PAX; bounded inflation; no link or device members) and
-reads it; it never extracts to disk and never runs anything from it. A 400 names
-every problem at once, per version, and nothing is stored. The checks, by the
-kind each violation reports:
+A new version is read before it is stored.
+The registry opens its tarball in memory (gzip, ustar, PAX;
+bounded inflation;
+no link or device members) and reads it;
+it never extracts to disk and never runs anything from it.
+A 400 names every problem at once, per version, and nothing is stored.
+The checks, by the kind each violation reports:
 
-- `export-target`, `bin-target`: an `exports` target (under `import`, `require`,
-  `node`, `module-sync`, `default`, or none) or a `bin` target that the tarball does
-  not contain. A pattern target must match at least one shipped file.
+- `export-target`, `bin-target`:
+  an `exports` target (under `import`, `require`,
+  `node`, `module-sync`, `default`, or none) or a `bin` target that the tarball does not contain.
+  A pattern target must match at least one shipped file.
 - `undeclared-import`: a `.mjs`/`.cjs`/`.js` module (outside `node_modules`) with a
   static `import`, `export … from` or `import("literal")` of a house-scoped
   specifier whose package is not in dependencies, peerDependencies or
@@ -193,24 +184,19 @@ kind each violation reports:
   (`self-import`). Modules are read with the house JavaScript parser
   (`@red-cup-engineering/javascript-parser-service`), so comments and strings are not
   imports; a module that names a house scope but does not parse is a `source` violation.
-- `receiving-test`: an explicit `receivingTests` entry that is absent from the
-  archive, or a receiving declaration that is not an array of original file paths.
-  The declared roots and their literal local module closure may use
-  `devDependencies` when they are outside the public Node runtime closure.
+- `receiving-test`: an explicit `receivingTests` entry that is absent from the archive, or a receiving declaration that is not an array of original file paths.
+  The declared roots and their literal local module closure may use `devDependencies` when they are outside the public Node runtime closure.
   The same published-version and export checks apply to those suppliers.
   Public `exports`, `main`, and `bin` entries retain the runtime dependency rule,
-  including helpers shared with receiving. A package without `exports` exposes
-  every subpath, so its receiving files remain public. Consumer lifecycle/start
-  commands whose runtime graph is not explicit also retain the runtime rule.
-- `dependency`: a declared house dependency with no published version satisfying
-  its range (npm semver; a dist-tag also resolves), or a specifier a registry
-  cannot resolve (`workspace:`, `file:`, …).
-- `dependency-subpath`: an import whose subpath a published version
-  selected by the declared range or tag does not export, `*` patterns and `./package.json` included.
-  The message lists the subpaths it does export and any versions that export the
-  one imported. A dependency with no `exports` exposes all its files and is not judged.
-- `tarball`: bytes that are not an npm tarball, no readable package.json, or a
-  package.json naming another package or version.
+  including helpers shared with receiving.
+  A package without `exports` exposes every subpath, so its receiving files remain public.
+  Consumer lifecycle/start commands whose runtime graph is not explicit also retain the runtime rule.
+- `dependency`: a declared house dependency with no published version satisfying its range (npm semver;
+  a dist-tag also resolves), or a specifier a registry cannot resolve (`workspace:`, `file:`, …).
+- `dependency-subpath`: an import whose subpath a published version selected by the declared range or tag does not export, `*` patterns and `./package.json` included.
+  The message lists the subpaths it does export and any versions that export the one imported.
+  A dependency with no `exports` exposes all its files and is not judged.
+- `tarball`: bytes that are not an npm tarball, no readable package.json, or a package.json naming another package or version.
 
 House scopes default to `@red-cup-engineering`, `@lenticule-science`, `@561-group`,
 `@coesite-operations`, `@causeway-services`, `@emsenn` and the registry's
@@ -223,14 +209,15 @@ gate interpretation; house `require()` imports are not supplier-assayed here.
 
 ## Metadata updates
 
-A published version is fixed: tarball, integrity and manifest. What moves is
-facts about versions, all of it authenticated:
+A published version is fixed:
+tarball, integrity and manifest.
+What moves is facts about versions, all of it authenticated:
 
 - `npm deprecate` GETs the packument and PUTs it back whole, with no attachments.
   A PUT without attachments is accepted only if every published version is present
-  and identical to the served one except for `deprecated` (an empty message clears
-  it), and `dist-tags` and `maintainers` are unchanged; anything else is a 409
-  naming what differs. A version that would be new needs its tarball (400).
+  and identical to the served one except for `deprecated` (an empty message clears it), and `dist-tags` and `maintainers` are unchanged;
+  anything else is a 409 naming what differs.
+  A version that would be new needs its tarball (400).
 - Dist-tags: GET `/-/package/<name>/dist-tags[/<tag>]`, PUT a version string to
   `.../dist-tags/<tag>`, DELETE `.../dist-tags/<tag>`, on house packages only. A
   tag must name a published version and must not be a valid semver range;
@@ -246,51 +233,40 @@ facts about versions, all of it authenticated:
 
 ## Memory is bounded by admission
 
-The registry runs in a small host, and its heap aborted twice on 2026-10-18 (V8
-heap exhaustion) under merging publications. It bounds what it holds by
-refusing, not by hoping: one publish body is in memory at a time (publishes are
-taken in turn); a body over `maxPublishBytes` (64 MiB) is refused 413 and never
-read past the cap; a stored tarball is streamed from disk with its length
-instead of held; an uplink tarball over `maxUplinkTarballBytes` is not fetched
-into memory; and while the V8 heap is within a fifth of its limit a new publish
-is answered 503 with Retry-After instead of growing the heap until the process
-aborts. Public metadata and house projections each stay in a 32 MiB
-least-recently-used budget (`publicMetadataBytes`, `houseMetadataBytes`).
+The registry runs in a small host, and its heap aborted twice on 2026-10-18 (V8 heap exhaustion) under merging publications.
+It bounds what it holds by refusing, not by hoping:
+one publish body is in memory at a time (publishes are taken in turn);
+a body over `maxPublishBytes` (64 MiB) is refused 413 and never read past the cap;
+a stored tarball is streamed from disk with its length instead of held;
+an uplink tarball over `maxUplinkTarballBytes` is not fetched into memory;
+and while the V8 heap is within a fifth of its limit a new publish is answered 503 with Retry-After instead of growing the heap until the process aborts.
+Public metadata and house projections each stay in a 32 MiB least-recently-used budget (`publicMetadataBytes`, `houseMetadataBytes`).
 
-The publication gate retains only each supplier's version names, dist-tags and
-export declarations. It releases the complete historical packument, including
-unrelated manifest fields and READMEs, before requesting another supplier. This
-keeps one publication from pinning metadata outside the serving cache's budget
-throughout parsing. Highest-version selection, aliases, tagged selections and
-the original missing-export diagnostics use the same received evidence. The
-native retention case explicitly collects discarded documents in an isolated
-test process; production collection policy and the heap admission threshold are
-unchanged.
+The publication gate retains only each supplier's version names, dist-tags and export declarations.
+It releases the complete historical packument, including unrelated manifest fields and READMEs, before requesting another supplier.
+This keeps one publication from pinning metadata outside the serving cache's budget throughout parsing.
+Highest-version selection, aliases, tagged selections and the original missing-export diagnostics use the same received evidence.
+The native retention case explicitly collects discarded documents in an isolated test process;
+production collection policy and the heap admission threshold are unchanged.
 
 ## Receiving
 
-`npm test` runs the checked-in Node.js suites. The explicit
-`receivingTests` paths are also shipped in the npm tarball. In an extracted
-archive with its released dependencies installed, `npm test` runs that enrolled
-subset. Fixtures use disposable local files and in-memory protocol requests;
+`npm test` runs the checked-in Node.js suites.
+The explicit `receivingTests` paths are also shipped in the npm tarball.
+In an extracted archive with its released dependencies installed, `npm test` runs that enrolled subset.
+Fixtures use disposable local files and in-memory protocol requests;
 the dependency range suite uses offline npm packing.
 
-The current suites check native and hosted archive ownership, verified peer
-archive reads, publisher identity selection, store-lock recovery, routing of
-archive requests, and consistent dependency exports across npm ranges. The
-Guix registrar and worker-routing source suites are not part of the archive.
+The current suites check native and hosted archive ownership, verified peer archive reads, publisher identity selection, store-lock recovery, routing of archive requests, and consistent dependency exports across npm ranges.
+The Guix registrar and worker-routing source suites are not part of the archive.
 
-Tests that touch a real Guix store are skipped unless
-`NPM_REGISTRY_TEST_NATIVE_GUIX=1` explicitly selects that profile. Use only an
-authorized isolated test host and its test Guix binary
-(`NPM_REGISTRY_TEST_GUIX`). The hosted test also needs the test supervisor
-module (`NPM_REGISTRY_TEST_APPLICATION_SERVICES`) and a dedicated fixture
-collector parent (`NPM_REGISTRY_TEST_COLLECTOR_PARENT`). Do not supply these
-bindings in ordinary source or packed-package tests.
+Tests that touch a real Guix store are skipped unless `NPM_REGISTRY_TEST_NATIVE_GUIX=1` explicitly selects that profile.
+Use only an authorized isolated test host and its test Guix binary (`NPM_REGISTRY_TEST_GUIX`).
+The hosted test also needs the test supervisor module (`NPM_REGISTRY_TEST_APPLICATION_SERVICES`) and a dedicated fixture collector parent (`NPM_REGISTRY_TEST_COLLECTOR_PARENT`).
+Do not supply these bindings in ordinary source or packed-package tests.
 
-A source test pass is not live receiving. The installed service must separately
-demonstrate the same protocol and artifact/consumer conditions through the
-authorized release route before a deployment change can be claimed.
+A source test pass is not live receiving.
+The installed service must separately demonstrate the same protocol and artifact/consumer conditions through the authorized release route before a deployment change can be claimed.
 
 
 Conflicting native/R2 package versions are quarantined through operator observations. Full metadata responses exclude those versions and tags and include `x-561-registry-conflicts` evidence with a derived ETag. Exact conflicted version, tag and archive reads return409; unaffected products remain available. The original dependency gate sees the same quarantine. Durable originals are preserved, and publication CAS always merges raw metadata. A native-only reservation accepts only the exact observed full manifest/SRI/source through ordinary authenticated publication and the complete original gate. It does not grant permission or waive any check.
@@ -310,25 +286,24 @@ original receiver using the original raw publication JSON and its SHA256 in
 package, version and exact input bytes. A held input must belong to that publisher
 and match both its measured bytes and stored identity. Other inputs refuse.
 
-Continuation executes the same conservation policy and publication gate. It uses
-the original atomic create-once claim, immutable archive creation and metadata CAS;
-an absent read never grants permission to overwrite another operation. A complete
-result receives manifest, archive and tags before retiring exact input ownership.
-Failure retains known server ownership, including when new validation refuses an old
-input. Ordinary PUT continues to refuse occupied input; ownership GET and arbitrary
-object writes remain unavailable. No source acquisition, repacking, release
-allocation, tag rollback, billing change or alternative shelf is part of this move.
+Continuation executes the same conservation policy and publication gate.
+It uses the original atomic create-once claim, immutable archive creation and metadata CAS;
+an absent read never grants permission to overwrite another operation.
+A complete result receives manifest, archive and tags before retiring exact input ownership.
+Failure retains known server ownership, including when new validation refuses an old input.
+Ordinary PUT continues to refuse occupied input;
+ownership GET and arbitrary object writes remain unavailable.
+No source acquisition, repacking, release allocation, tag rollback, billing change or alternative shelf is part of this move.
 
 The gate accepts an optional exact-manifest reader for literal immutable pins.
-The R2 receiver reads the selected canonical version without projecting all
-historical exports; quarantined versions still refuse. Ranges, tags, missing
-versions and subpath diagnostics retain the original packument resolver.
+The R2 receiver reads the selected canonical version without projecting all historical exports;
+quarantined versions still refuse.
+Ranges, tags, missing versions and subpath diagnostics retain the original packument resolver.
 
-Read-only native receiving of the retained harness183 archive measured 7,472,288
-metadata bytes and 3,240.725 CPU milliseconds through the history port, versus
-216,309 bytes and 765.03 CPU milliseconds through the exact-manifest port. Both
-returned no violations. These are native observations, not Worker CPU or billing
-claims; deployment requires separate receiving.
+Read-only native receiving of the retained harness183 archive measured 7,472,288 metadata bytes and 3,240.725 CPU milliseconds through the history port, versus 216,309 bytes and 765.03 CPU milliseconds through the exact-manifest port.
+Both returned no violations.
+These are native observations, not Worker CPU or billing claims;
+deployment requires separate receiving.
 
 ## Peers: each node serves its own registry
 
@@ -336,10 +311,10 @@ A node runs `bin/serve.mjs` over its own store. Its configuration may declare `p
 
 ## From the copy in red-cup-engineering/jsnode-packaging-engineering-services-section
 
-This package is the Group npm registry (registry.561.group): the npm registry
-protocol as npm and pnpm speak it, served from the Group's package facts. It
-runs as a MetroPlat hosted application on an instance's own listener, or as a
-standalone process; both are the same registry over the same store.
+This package is the Group npm registry (registry.561.group):
+the npm registry protocol as npm and pnpm speak it, served from the Group's package facts.
+It runs as a MetroPlat hosted application on an instance's own listener, or as a standalone process;
+both are the same registry over the same store.
 
 ## A registry of releases
 
@@ -366,9 +341,8 @@ maintainers, and the top-level `description`/`repository`/`license`/…
 (presented from latest, as npm's registry presents them) are derived, never
 stored.
 
-Every document served for a Group package is a pure projection of its rows
-([`src/projection.mjs`](src/projection.mjs)): the full packument, the
-abbreviated install document, a version manifest, dist-tags, a search entry.
+Every document served for a Group package is a pure projection of its rows ([`src/projection.mjs`](src/projection.mjs)):
+the full packument, the abbreviated install document, a version manifest, dist-tags, a search entry.
 Each is rendered once per journal state and cached until the journal changes.
 
 The store keeps one more projection on disk: `<name>/package.json` and
@@ -393,18 +367,15 @@ leaf, only when its bytes are the advertised ones. A journaled
 package is reconciled with its `package.json`: a version found only there (an
 earlier release published it after a rollback) is received, never lost.
 
-The registry receives its store once at start, in the background, while it
-already answers (`receiveAtStart: false` turns that off), and reports one JSON
-line on stderr. `receive-registry-store CONFIGURATION [--dry-run]` does the
-same on demand; `--dry-run` writes nothing at all. Against the 1,422 house
-packages registry.561.group served on 2026-10-21, every package's full and
-abbreviated documents were identical before reception, after it, and on a
-second (no-op) run.
+The registry receives its store once at start, in the background, while it already answers (`receiveAtStart: false` turns that off), and reports one JSON line on stderr.
+`receive-registry-store CONFIGURATION [--dry-run]` does the same on demand;
+`--dry-run` writes nothing at all.
+Against the 1,422 house packages registry.561.group served on 2026-10-21, every package's full and abbreviated documents were identical before reception, after it, and on a second (no-op) run.
 
 ## Hosting
 
-**MetroPlat.** Declare the registry among a MetroPlat instance's
-`applications`:
+**MetroPlat.**
+Declare the registry among a MetroPlat instance's `applications`:
 
 ```json
 { "module": "@red-cup-engineering/npm-registry-serving-service/application",
@@ -415,23 +386,21 @@ second (no-op) run.
                      "privateScopes": ["@red-cup-engineering", "…"] } }
 ```
 
-The instance's entrance answers every request whose Host is one of `hosts`
-with the registry, ahead of the instance's own sign-in and routes; the registry
-authenticates its own state changes. The native listener negotiates
-compression. A host may build its entrance more than once; every build gets the
-same registry, so one store has one writer queue in a process. The
-configuration is exact: an unknown key, or an origin that is not one of the
-hosts, is refused.
+The instance's entrance answers every request whose Host is one of `hosts` with the registry, ahead of the instance's own sign-in and routes;
+the registry authenticates its own state changes.
+The native listener negotiates compression.
+A host may build its entrance more than once;
+every build gets the same registry, so one store has one writer queue in a process.
+The configuration is exact:
+an unknown key, or an origin that is not one of the hosts, is refused.
 
-**Standalone.** `serve-house-registry CONFIGURATION` (or
-`NPM_REGISTRY_CONFIGURATION`) listens on `127.0.0.1:$NPM_REGISTRY_PORT` (18821),
-gzips JSON for clients that ask, and with `NPM_REGISTRY_ACCESS_LOG=1` writes one
-JSON line per answered request to stderr.
+**Standalone.**
+`serve-house-registry CONFIGURATION` (or `NPM_REGISTRY_CONFIGURATION`) listens on `127.0.0.1:$NPM_REGISTRY_PORT` (18821),
+gzips JSON for clients that ask, and with `NPM_REGISTRY_ACCESS_LOG=1` writes one JSON line per answered request to stderr.
 
-Writers serialize per package within a process and across processes: a lock
-file beside the journal, taken over when its holder has exited. The standalone
-face may serve the same store as a MetroPlat instance, for example as a
-recovery face.
+Writers serialize per package within a process and across processes:
+a lock file beside the journal, taken over when its holder has exited.
+The standalone face may serve the same store as a MetroPlat instance, for example as a recovery face.
 
 ## Protocol
 
@@ -440,18 +409,17 @@ recovery face.
   much as JSON, else the full document; `Vary: Accept` either way. Unknown
   timestamps and shrinkwrap status are not invented.
   Reference: https://github.com/npm/registry/blob/main/docs/responses/package-metadata.md
-- **Revalidation**: every packument carries a strong `ETag` per
-  representation and a `Last-Modified`. `If-None-Match` (or, without it,
+- **Revalidation**: every packument carries a strong `ETag` per representation and a `Last-Modified`.
+  `If-None-Match` (or, without it,
   `If-Modified-Since`) is answered 304 until something happens to the package.
-  pnpm and npm send both; a Group packument is `Cache-Control: no-cache`, so a
-  publish is seen at once and an unchanged package costs a 304. A public
-  packument is `public, max-age=300`, as npm's registry sends it. A tarball is
-  `public, max-age=31536000, immutable` with its shasum as its ETag.
-- **Public names** are the uplink's (registry.npmjs.org), never written to
-  storage: held in memory, at most `publicMetadataBytes`, least recently used
-  first out, fresh for `uplinkMaxAgeMs`, answered stale only while the uplink
-  fails. Overlapping reads for one name share one fetch. Client credentials
-  never reach the uplink.
+  pnpm and npm send both;
+  a Group packument is `Cache-Control: no-cache`, so a publish is seen at once and an unchanged package costs a 304.
+  A public packument is `public, max-age=300`, as npm's registry sends it.
+  A tarball is `public, max-age=31536000, immutable` with its shasum as its ETag.
+- **Public names** are the uplink's (registry.npmjs.org), never written to storage:
+  held in memory, at most `publicMetadataBytes`, least recently used first out, fresh for `uplinkMaxAgeMs`, answered stale only while the uplink fails.
+  Overlapping reads for one name share one fetch.
+  Client credentials never reach the uplink.
 - **Signing in**: publishers are the htpasswd file's (bcrypt; re-read when it
   changes, so the operator adds one without a restart). npm's Basic credential
   (`username`/`_password`) works as before. `npm login` (npm falls back from
@@ -460,11 +428,10 @@ recovery face.
   `_authToken`. Only its SHA-256 is kept, in `tokens.jsonl` beside htpasswd
   (`tokens` to place it elsewhere). `npm logout` revokes it. Signing in never
   creates an account.
-- **Audit**: `npm audit`'s bulk advisory request is forwarded to the uplink
-  with the Group's names taken out; the uplink has no advisories for them, and
-  the Group's dependency inventory is not the uplink's to read.
-- **Search**: `GET /-/v1/search` over the Group packages (`scope:` and
-  `keywords:` qualifiers; a name match ranks above a description match).
+- **Audit**: `npm audit`'s bulk advisory request is forwarded to the uplink with the Group's names taken out;
+  the uplink has no advisories for them, and the Group's dependency inventory is not the uplink's to read.
+- **Search**: `GET /-/v1/search` over the Group packages (`scope:` and `keywords:` qualifiers;
+  a name match ranks above a description match).
 
 ## Publication
 
@@ -479,23 +446,25 @@ occupied versions are refused, and nothing is written. npm provenance-bundle
 attachments are not supported; Group publication uses `--provenance=false`.
 
 A publication then places each tarball in the blob store, links its leaf,
-appends its facts (publication, tags, and the readme the tarball ships when it
-is latest's), and rewrites the earlier-layout projection. A failure before the
-append leaves at most an unadvertised complete artifact; retry can reuse those
-exact bytes, but cannot replace them. A journal line cut short by an
-interrupted append is not read, and is cut back before the next append.
+appends its facts (publication, tags, and the readme the tarball ships when it is latest's), and rewrites the earlier-layout projection.
+A failure before the append leaves at most an unadvertised complete artifact;
+retry can reuse those exact bytes, but cannot replace them.
+A journal line cut short by an interrupted append is not read, and is cut back before the next append.
 
 ## Publish gate
 
-A new version is read before it is stored. The registry opens its tarball in
-memory (gzip, ustar, PAX; bounded inflation; no link or device members) and
-reads it; it never extracts to disk and never runs anything from it. A 400 names
-every problem at once, per version, and nothing is stored. The checks, by the
-kind each violation reports:
+A new version is read before it is stored.
+The registry opens its tarball in memory (gzip, ustar, PAX;
+bounded inflation;
+no link or device members) and reads it;
+it never extracts to disk and never runs anything from it.
+A 400 names every problem at once, per version, and nothing is stored.
+The checks, by the kind each violation reports:
 
-- `export-target`, `bin-target`: an `exports` target (under `import`, `require`,
-  `node`, `module-sync`, `default`, or none) or a `bin` target that the tarball does
-  not contain. A pattern target must match at least one shipped file.
+- `export-target`, `bin-target`:
+  an `exports` target (under `import`, `require`,
+  `node`, `module-sync`, `default`, or none) or a `bin` target that the tarball does not contain.
+  A pattern target must match at least one shipped file.
 - `undeclared-import`: a `.mjs`/`.cjs`/`.js` module (outside `node_modules`) with a
   static `import`, `export … from` or `import("literal")` of a house-scoped
   specifier whose package is not in dependencies, peerDependencies or
@@ -503,15 +472,12 @@ kind each violation reports:
   (`self-import`). Modules are read with the Group JavaScript parser
   (`@red-cup-engineering/javascript-parser-service`), so comments and strings are not
   imports; a module that names a Group scope but does not parse is a `source` violation.
-- `dependency`: a declared Group dependency with no published version satisfying
-  its range (npm semver; a dist-tag also resolves), or a specifier a registry
-  cannot resolve (`workspace:`, `file:`, …).
-- `dependency-subpath`: an import whose subpath a published version
-  selected by the declared range or tag does not export, `*` patterns and `./package.json` included.
-  The message lists the subpaths it does export and any versions that export the
-  one imported. A dependency with no `exports` exposes all its files and is not judged.
-- `tarball`: bytes that are not an npm tarball, no readable package.json, or a
-  package.json naming another package or version.
+- `dependency`: a declared Group dependency with no published version satisfying its range (npm semver;
+  a dist-tag also resolves), or a specifier a registry cannot resolve (`workspace:`, `file:`, …).
+- `dependency-subpath`: an import whose subpath a published version selected by the declared range or tag does not export, `*` patterns and `./package.json` included.
+  The message lists the subpaths it does export and any versions that export the one imported.
+  A dependency with no `exports` exposes all its files and is not judged.
+- `tarball`: bytes that are not an npm tarball, no readable package.json, or a package.json naming another package or version.
 
 Group scopes default to `@red-cup-engineering`, `@lenticule-science`, `@561-group`,
 `@coesite-operations`, `@causeway-services`, `@emsenn` and the registry's
@@ -521,14 +487,15 @@ are not checked, and `require()` is not read.
 
 ## Metadata updates
 
-A published version is fixed: tarball, integrity and manifest. What moves is
-facts about versions, all of it authenticated:
+A published version is fixed:
+tarball, integrity and manifest.
+What moves is facts about versions, all of it authenticated:
 
 - `npm deprecate` GETs the packument and PUTs it back whole, with no attachments.
   A PUT without attachments is accepted only if every published version is present
-  and identical to the served one except for `deprecated` (an empty message clears
-  it), and `dist-tags` and `maintainers` are unchanged; anything else is a 409
-  naming what differs. A version that would be new needs its tarball (400).
+  and identical to the served one except for `deprecated` (an empty message clears it), and `dist-tags` and `maintainers` are unchanged;
+  anything else is a 409 naming what differs.
+  A version that would be new needs its tarball (400).
 - Dist-tags: GET `/-/package/<name>/dist-tags[/<tag>]`, PUT a version string to
   `.../dist-tags/<tag>`, DELETE `.../dist-tags/<tag>`, on Group packages only. A
   tag must name a published version and must not be a valid semver range;
@@ -544,38 +511,30 @@ facts about versions, all of it authenticated:
 
 ## Memory is bounded by admission
 
-The registry runs in a small host, and its heap aborted twice on 2026-10-18 (V8
-heap exhaustion) under merging publications. It bounds what it holds by
-refusing, not by hoping: one publish body is in memory at a time (publishes are
-taken in turn); a body over `maxPublishBytes` (64 MiB) is refused 413 and never
-read past the cap; a stored tarball is streamed from disk with its length
-instead of held; an uplink tarball over `maxUplinkTarballBytes` is not fetched
-into memory; and while the V8 heap is within a fifth of its limit a new publish
-is answered 503 with Retry-After instead of growing the heap until the process
-aborts. Public metadata and Group projections each stay in a 32 MiB
-least-recently-used budget (`publicMetadataBytes`, `houseMetadataBytes`).
+The registry runs in a small host, and its heap aborted twice on 2026-10-18 (V8 heap exhaustion) under merging publications.
+It bounds what it holds by refusing, not by hoping:
+one publish body is in memory at a time (publishes are taken in turn);
+a body over `maxPublishBytes` (64 MiB) is refused 413 and never read past the cap;
+a stored tarball is streamed from disk with its length instead of held;
+an uplink tarball over `maxUplinkTarballBytes` is not fetched into memory;
+and while the V8 heap is within a fifth of its limit a new publish is answered 503 with Retry-After instead of growing the heap until the process aborts.
+Public metadata and Group projections each stay in a 32 MiB least-recently-used budget (`publicMetadataBytes`, `houseMetadataBytes`).
 
 ## Receiving
 
-`npm test` runs the checked-in Node.js suites. The explicit
-`receivingTests` paths are also shipped in the npm tarball. In an extracted
-archive with its released dependencies installed, `npm test` runs that enrolled
-subset. Fixtures use disposable local files and in-memory protocol requests;
+`npm test` runs the checked-in Node.js suites.
+The explicit `receivingTests` paths are also shipped in the npm tarball.
+In an extracted archive with its released dependencies installed, `npm test` runs that enrolled subset.
+Fixtures use disposable local files and in-memory protocol requests;
 the dependency range suite uses offline npm packing.
 
-The current suites check native and hosted archive ownership, verified peer
-archive reads, publisher identity selection, store-lock recovery, routing of
-archive requests, and consistent dependency exports across npm ranges. The
-Guix registrar and worker-routing source suites are not part of the archive.
+The current suites check native and hosted archive ownership, verified peer archive reads, publisher identity selection, store-lock recovery, routing of archive requests, and consistent dependency exports across npm ranges.
+The Guix registrar and worker-routing source suites are not part of the archive.
 
-Tests that touch a real Guix store are skipped unless
-`NPM_REGISTRY_TEST_NATIVE_GUIX=1` explicitly selects that profile. Use only an
-authorized isolated test host and its test Guix binary
-(`NPM_REGISTRY_TEST_GUIX`). The hosted test also needs the test supervisor
-module (`NPM_REGISTRY_TEST_APPLICATION_SERVICES`) and a dedicated fixture
-collector parent (`NPM_REGISTRY_TEST_COLLECTOR_PARENT`). Do not supply these
-bindings in ordinary source or packed-package tests.
+Tests that touch a real Guix store are skipped unless `NPM_REGISTRY_TEST_NATIVE_GUIX=1` explicitly selects that profile.
+Use only an authorized isolated test host and its test Guix binary (`NPM_REGISTRY_TEST_GUIX`).
+The hosted test also needs the test supervisor module (`NPM_REGISTRY_TEST_APPLICATION_SERVICES`) and a dedicated fixture collector parent (`NPM_REGISTRY_TEST_COLLECTOR_PARENT`).
+Do not supply these bindings in ordinary source or packed-package tests.
 
-A source test pass is not live receiving. The installed service must separately
-demonstrate the same protocol and artifact/consumer conditions through the
-authorized release route before a deployment change can be claimed.
+A source test pass is not live receiving.
+The installed service must separately demonstrate the same protocol and artifact/consumer conditions through the authorized release route before a deployment change can be claimed.

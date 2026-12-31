@@ -11,13 +11,12 @@ Receiving observes cache eviction, uncached oversized responses, preservation of
 
 ## Dependency export admission
 
-A literal import of a scoped supplier's subpath must be compatible with every
-version currently selectable from the admitted shelf by the declared npm range.
-A tag or exact version selects one supplier. A newly published compatible version
-must not mask an incompatible floor or gap. Preserve the missing-optional-peer
-rule and the treatment of packages without explicit export maps. Report an actual
-incompatible version; do not infer behavior of future versions or execute code
-from the uploaded package.
+A literal import of a scoped supplier's subpath must be compatible with every version currently selectable from the admitted shelf by the declared npm range.
+A tag or exact version selects one supplier.
+A newly published compatible version must not mask an incompatible floor or gap.
+Preserve the missing-optional-peer rule and the treatment of packages without explicit export maps.
+Report an actual incompatible version;
+do not infer behavior of future versions or execute code from the uploaded package.
 
 ## Canonical R2 prepared-publication profile (P0 BCF#588, registry work#599)
 
